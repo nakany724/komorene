@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>歌詞の変更ツール｜こもれね</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { --bg: #16211B; --card: #1F2C24; --border: #2E3D33; --line: #4A5C4F; --amber: #E9C46A; --text: #F3EEDF; --sub: #B5B19C; --danger: #E38B6F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: -apple-system, "Hiragino Sans", sans-serif; font-size: 15px; line-height: 1.6; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 22px 16px 80px; }
+  .logo { color: var(--amber); font-weight: 700; font-size: 13px; letter-spacing: .08em; }
+  h1 { font-size: 22px; margin: 4px 0 16px; }
+  .box { background: var(--card); border-radius: 16px; padding: 14px; margin-top: 12px; }
+  label { display: block; font-size: 12px; color: var(--sub); margin-bottom: 4px; }
+  input[type=password], select { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; color: var(--text); font: inherit; font-size: 16px; padding: 10px 12px; }
+  .btn { border: 1px solid var(--line); background: none; color: var(--text); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; cursor: pointer; }
+  .btn.main { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 700; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .msg { font-size: 13px; color: var(--sub); margin-top: 8px; }
+  .msg.err { color: var(--danger); }
+  .ok { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-top: 12px; }
+  .ok input { accent-color: var(--amber); width: 20px; height: 20px; }
+  .save { width: 100%; height: 54px; margin-top: 16px; border: none; border-radius: 999px; background: var(--amber); color: var(--bg); font: inherit; font-weight: 700; font-size: 16px; cursor: pointer; }
+  .save:disabled { opacity: .5; }
+  .sticky { padding: 12px 0 8px; }
+  #editorWrap { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">こもれね（管理用）</div>
+  <h1>歌詞の変更ツール</h1>
+
+  <div class="box" id="keyBox">
+    <label for="key">管理者の合言葉</label>
+    <input type="password" id="key" autocomplete="off">
+    <div class="row"><button class="btn main" id="keySave" type="button">はじめる</button>
+      <span class="msg">このiPhone・パソコンに覚えておきます</span></div>
+    <div class="msg err" id="keyMsg"></div>
+  </div>
+
+  <div class="box" id="pickBox" style="display:none">
+    <label for="song">歌詞を直す曲</label>
+    <select id="song"></select>
+    <div class="row">
+      <button class="btn main" id="load" type="button">この曲を開く</button>
+      <button class="btn" id="forget" type="button">合言葉を忘れる</button>
+    </div>
+    <div class="msg" id="pickMsg"></div>
+  </div>
+
+  <div id="editorWrap">
+    <div class="box">
+      <b id="songTitle"></b>
+      <div class="msg" id="audioMsg"></div>
+    </div>
+    <div id="editor"></div>
+    <div class="sticky">
+      <label class="ok"><input type="checkbox" id="lyricsOK">歌詞をアプリに表示する（作詞した人の了承がある）</label>
+      <button class="save" id="save" type="button">この内容で保存する</button>
+      <div class="msg" id="saveMsg"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../common/lyrics-editor.js"></script>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxL2WBxjf_IecawEExmr1rvRrEB0pdbQw3vX_ur_Bz3TgEeAk0Dl3iSfpTC2nQy_FEoRw/exec";
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let adminKey = "";
+let editor = null, currentID = "", dirty = false;
+
+function getStored() { try { return localStorage.getItem("komorene.adminKey") || ""; } catch (e) { return ""; } }
+function store(v) { try { v ? localStorage.setItem("komorene.adminKey", v) : localStorage.removeItem("komorene.adminKey"); } catch (e) { } }
+
+async function api(q) {
+  const res = await fetch(ENDPOINT + "?" + new URLSearchParams(Object.assign({ admin: adminKey }, q)));
+  return res.json();
+}
+
+async function start(key) {
+  adminKey = key;
+  $("keyMsg").textContent = "確かめています…";
+  let out;
+  try { out = await api({ action: "admin_list" }); } catch (e) { out = { ok: false }; }
+  if (!out.ok) { $("keyMsg").textContent = "合言葉が違うか、つながりませんでした"; store(""); return; }
+  store(key);
+  $("keyBox").style.display = "none";
+  $("pickBox").style.display = "block";
+  $("song").innerHTML = out.songs.map(s =>
+    `<option value="${esc(s.id)}">${s.lyricsOK ? "🎵" : s.hasLyrics ? "📝" : "　"} ${esc(s.title)}（${esc(s.artist)}）［${esc(s.state)}］</option>`).join("");
+  $("pickMsg").textContent = "🎵＝アプリに歌詞を表示中　📝＝歌詞はあるけど表示していない";
+  const want = new URLSearchParams(location.search).get("id");
+  if (want && out.songs.some(s => s.id === want)) { $("song").value = want; load(); }
+}
+
+$("keySave").addEventListener("click", () => { const v = $("key").value.trim(); if (v) start(v); });
+$("forget").addEventListener("click", () => { store(""); location.reload(); });
+
+async function load() {
+  if (dirty && !confirm("保存していない変更があります。別の曲を開きますか？")) return;
+  const id = $("song").value;
+  $("pickMsg").textContent = "曲を読み込んでいます…（音源があると少し時間がかかります）";
+  let out;
+  try { out = await api({ action: "admin_song", id }); } catch (e) { out = { ok: false }; }
+  if (!out.ok) { $("pickMsg").textContent = "読み込めませんでした"; return; }
+  if (editor) editor.stop();
+  currentID = id; dirty = false;
+  $("pickMsg").textContent = "";
+  $("songTitle").textContent = `${out.song.title}（${out.song.artist}）`;
+  $("lyricsOK").checked = out.song.lyricsOK;
+  let audioUrl = null;
+  if (out.audio) {
+    const bytes = Uint8Array.from(atob(out.audio.data), c => c.charCodeAt(0));
+    audioUrl = URL.createObjectURL(new Blob([bytes], { type: out.audio.mime }));
+    $("audioMsg").textContent = "曲を読み込みました";
+  } else {
+    $("audioMsg").textContent = "この曲のm4aが見つからなかったので、②で曲のファイルを選んでください";
+  }
+  editor = KomoLyrics.mount($("editor"), { lyrics: out.song.lyrics, audioUrl, onChange: () => { dirty = true; } });
+  $("editorWrap").style.display = "block";
+  $("saveMsg").textContent = "";
+}
+$("load").addEventListener("click", load);
+$("lyricsOK").addEventListener("change", () => { dirty = true; });
+
+$("save").addEventListener("click", async () => {
+  if (!editor) return;
+  if (editor.hasUnsplitText()) {
+    if (!confirm("①の歌詞がまだ行に分けられていません。今の歌詞で行を作ってから保存しますか？")) return;
+    editor.applyText();
+  }
+  $("save").disabled = true; $("saveMsg").textContent = "保存しています…";
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify({
+      action: "admin_lyrics", admin: adminKey, songID: currentID, lyrics: editor.getLyrics(), lyricsOK: $("lyricsOK").checked
+    }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error);
+    dirty = false;
+    $("saveMsg").textContent = "保存しました。アプリには数分以内に届きます。";
+  } catch (e) {
+    $("saveMsg").textContent = "保存できませんでした（" + (e.message || "") + "）";
+  }
+  $("save").disabled = false;
+});
+
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+const saved = getStored();
+if (saved) start(saved);
+</script>
+</body>
+</html>

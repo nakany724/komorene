@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こもれね 曲の受付</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16211B;
+    --card: #1F2C24;
+    --hero: #24332A;
+    --border: #2E3D33;
+    --line: #4A5C4F;
+    --amber: #E9C46A;
+    --text: #F3EEDF;
+    --sub: #B5B19C;
+    --danger: #E38B6F;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Sans", sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 28px 18px 120px; }
+
+  /* 見出し */
+  .hero {
+    display: flex; align-items: flex-end; gap: 14px;
+    background: var(--hero);
+    border: 1px solid var(--amber);
+    border-radius: 24px;
+    padding: 20px 20px 0 20px;
+    overflow: hidden;
+  }
+  .hero img { width: 88px; display: block; flex-shrink: 0; }
+  .hero .txt { padding-bottom: 18px; }
+  .logo { font-family: "Zen Maru Gothic", sans-serif; font-weight: 700; color: var(--amber); font-size: 14px; letter-spacing: .08em; }
+  h1 { font-size: 22px; margin: 2px 0 6px; line-height: 1.4; }
+  .lead { color: var(--sub); font-size: 13px; margin: 0; }
+  .note {
+    margin: 14px 2px 0; color: var(--sub); font-size: 13px;
+  }
+  .note b { color: var(--text); font-weight: 500; }
+
+  /* ブロック */
+  section { margin-top: 30px; }
+  h2 { font-size: 13px; color: var(--amber); margin: 0 0 10px 2px; letter-spacing: .04em; }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+  }
+  label.f { display: block; font-size: 13px; color: var(--sub); margin: 14px 0 6px; }
+  label.f:first-child { margin-top: 0; }
+  .req { color: var(--amber); font-size: 11px; margin-left: 4px; }
+  input[type=text], input[type=url], textarea, select.albumType {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+    padding: 11px 12px;
+    outline: none;
+  }
+  input::placeholder, textarea::placeholder { color: #6E7466; }
+  input:focus, textarea:focus { border-color: var(--amber); }
+  textarea { min-height: 84px; resize: vertical; }
+  .hint { font-size: 12px; color: #8E8C7C; margin-top: 4px; }
+  .err { border-color: var(--danger) !important; }
+  .agree.err { color: var(--danger); }
+
+  /* リンクの並び */
+  .links { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .link-row { display: flex; align-items: center; gap: 10px; }
+  .link-row span { width: 92px; flex-shrink: 0; font-size: 13px; color: var(--sub); }
+  .more-btn {
+    background: none; border: none; color: var(--amber); font: inherit; font-size: 13px;
+    padding: 10px 0 0; cursor: pointer;
+  }
+
+  /* チップ */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 7px 13px;
+    font: inherit; font-size: 13px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .chip.on { border-color: var(--amber); background: rgba(233,196,106,.16); color: var(--amber); font-weight: 700; }
+
+  /* 曲カード */
+  .song {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .song-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .song-num { font-size: 12px; font-weight: 700; color: var(--amber); }
+  .del { background: none; border: none; color: var(--sub); font: inherit; font-size: 12px; cursor: pointer; }
+
+  .media { display: flex; gap: 14px; align-items: flex-start; }
+  .jacket {
+    width: 92px; height: 92px; flex-shrink: 0;
+    border-radius: 14px;
+    border: 1px dashed var(--line);
+    background: var(--bg) center/cover no-repeat;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    color: var(--sub); font-size: 11px; line-height: 1.4;
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .jacket.has { border-style: solid; border-color: var(--border); color: transparent; }
+  .jacket input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .media .fields { flex: 1; min-width: 0; }
+  .media .fields label.f:first-child { margin-top: 0; }
+  .later { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sub); margin-top: 8px; cursor: pointer; }
+  .later input { accent-color: var(--amber); }
+
+  details { margin-top: 14px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--sub); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::before { content: "＋ "; color: var(--amber); }
+  details[open] summary::before { content: "－ "; }
+  details textarea { margin-top: 8px; }
+
+  /* 権利 */
+  .rights { margin-top: 16px; }
+  .rights-title { font-size: 13px; color: var(--sub); margin-bottom: 8px; }
+  .choice {
+    display: block; width: 100%; text-align: left;
+    background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
+    color: var(--text); font: inherit; padding: 11px 14px; margin-bottom: 8px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .choice b { display: block; font-size: 14px; }
+  .choice small { display: block; color: var(--sub); font-size: 12px; line-height: 1.5; margin-top: 2px; }
+  .choice.on { border-color: var(--amber); background: rgba(233,196,106,.10); }
+  .choice.on b { color: var(--amber); }
+  .detail { display: none; padding: 4px 2px 0; }
+  .detail.open { display: block; }
+  .q { margin-top: 12px; }
+  .q .qt { font-size: 13px; margin-bottom: 6px; }
+
+  .add {
+    width: 100%;
+    border: 1px dashed var(--amber);
+    background: transparent;
+    color: var(--amber);
+    border-radius: 18px;
+    padding: 14px;
+    font: inherit; font-weight: 700; font-size: 15px;
+    cursor: pointer;
+  }
+
+  .terms { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+  .terms-title { font-size: 13px; font-weight: 700; color: var(--amber); margin-bottom: 4px; }
+  .terms ul { margin: 0; padding-left: 1.2em; font-size: 13px; color: var(--sub); }
+  .terms li { margin-top: 4px; }
+  .agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; margin-top: 10px; cursor: pointer; }
+  .agree:first-child { margin-top: 0; }
+  .agree input { accent-color: var(--amber); width: 18px; height: 18px; margin-top: 4px; flex-shrink: 0; }
+
+  .send {
+    width: 100%; height: 56px; margin-top: 24px;
+    border: none; border-radius: 999px;
+    background: var(--text); color: var(--bg);
+    font: inherit; font-weight: 700; font-size: 17px;
+    cursor: pointer;
+  }
+  .send:disabled { opacity: .5; }
+  .msg { text-align: center; font-size: 13px; color: var(--danger); margin-top: 10px; min-height: 1em; }
+  .foot { text-align: center; color: #7E7C6E; font-size: 12px; margin-top: 30px; }
+  .foot a { color: var(--sub); }
+
+  .hp { position: absolute; left: -9999px; }
+
+  /* 送ったあと */
+  #done { display: none; text-align: center; padding-top: 60px; }
+  #done img { width: 140px; }
+  .who { background: var(--bg); border-radius: 12px; padding: 12px; }
+  .who b { font-size: 18px; }
+  .who span { color: var(--sub); margin-left: 8px; font-size: 13px; }
+  .audioPick { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fileBtn { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 14px; cursor: pointer; }
+  .fileBtn input { display: none; }
+  .fileBtn.err { border-color: var(--danger); }
+  .locked { opacity: .7; }
+  #done h1 { margin-top: 10px; }
+  #done p { color: var(--sub); }
+  #done button { margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="noInvite" style="display:none;text-align:center;padding-top:80px">
+  <img src="potene.png" alt="ぽてね" style="width:120px">
+  <h1>曲の受付</h1>
+  <p style="color:var(--sub)">このページは、こもれねからお送りした専用のURLで開いてください。<br>URLが途中で切れていないか確かめてください。</p>
+  <p style="color:var(--sub);font-size:13px">お問い合わせ：contact@holidaystudio724.com</p>
+</div>
+
+<form id="form" novalidate style="display:none">
+  <div class="hero">
+    <img src="potene.png" alt="ぽてね">
+    <div class="txt">
+      <div class="logo">こもれね</div>
+      <h1>曲の受付</h1>
+      <p class="lead">「いま何してる？」から場面を選ぶと、宮城のアーティストの曲が1曲流れるiPhoneアプリです。</p>
+    </div>
+  </div>
+  <p class="note">入力は5分ほどです。<b>わからないところは空欄で大丈夫</b>。あとから一緒に確認します。<br>
+  今はテスト版で、身近な方に限って試してもらっています。<b>掲載は無料</b>です（使用料のお支払いはありません）。</p>
+
+  <!-- あなたについて -->
+  <section>
+    <h2>あなたについて</h2>
+    <div class="box">
+      <div class="who"><b id="whoName"></b><span id="whoKana"></span>
+        <div class="hint" style="margin-top:4px">あなた専用の受付ページです。名前の表記を変えたいときは、こもれねに連絡してください。</div></div>
+      <label class="f" for="contact">連絡先<span class="req" id="contactReq">必須</span></label>
+      <input type="text" id="contact" placeholder="メールアドレス、またはLINEの名前">
+      <label class="f" for="profile">ひとこと紹介</label>
+      <textarea id="profile" placeholder="アーティストページに載ります。2〜3行くらいで"></textarea>
+      <label class="f">アーティスト写真</label>
+      <div class="media">
+        <div class="jacket" id="photoBox">写真を<br>選ぶ<input type="file" accept="image/*" id="photo"></div>
+        <div class="fields"><p class="hint" style="margin-top:0" id="photoHint">なくても大丈夫です。あとから送ってもらってもOK。</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 聴きに行ける場所 -->
+  <section>
+    <h2>聴きに行ける場所</h2>
+    <div class="box">
+      <p class="hint" style="margin:0 0 10px">アプリで聴き終わった人を、ここに案内します。あるものだけで大丈夫。</p>
+      <div class="links">
+        <div class="link-row"><span>Spotify</span><input type="url" id="spotify" placeholder="https://"></div>
+        <div class="link-row"><span>Apple Music</span><input type="url" id="appleMusic" placeholder="https://"></div>
+        <div class="link-row"><span>YouTube</span><input type="url" id="youtubeMusic" placeholder="https://"></div>
+        <div class="link-row"><span>X</span><input type="url" id="x" placeholder="https://"></div>
+        <div class="link-row"><span>Instagram</span><input type="url" id="instagram" placeholder="https://"></div>
+      </div>
+      <details>
+        <summary>CDの買える場所・ライブ情報・そのほか</summary>
+        <div class="links" style="margin-top:10px">
+          <div class="link-row"><span>CD</span><input type="text" id="cd" placeholder="通販URL、または「ライブ会場で販売」"></div>
+          <div class="link-row"><span>ライブ情報</span><input type="text" id="live" placeholder="Xの固定ポストなど"></div>
+          <div class="link-row"><span>そのほか</span><input type="text" id="other" placeholder="ホームページ、TikTokなど"></div>
+        </div>
+      </details>
+      <div class="q">
+        <div class="qt" style="color:var(--sub)">レーベルや配信会社、音楽出版社と「自分の曲はうちだけで扱う」という契約はありますか</div>
+        <div class="chips" data-group="exclusive">
+          <button type="button" class="chip" data-v="ない">ない</button>
+          <button type="button" class="chip" data-v="ある">ある</button>
+          <button type="button" class="chip" data-v="わからない">わからない</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 曲 -->
+  <section>
+    <h2>送る曲</h2>
+    <div class="hint" id="sentList" style="display:none;margin:-4px 0 12px"></div>
+    <div id="songs"></div>
+    <button type="button" class="add" id="addSong">＋ 曲を追加</button>
+  </section>
+
+  <!-- 最後に -->
+  <section>
+    <h2>最後に</h2>
+    <div class="box">
+      <div class="terms">
+        <div class="terms-title">掲載について</div>
+        <ul>
+          <li>掲載は、連絡がない限り続きます。やめたいときは、連絡ひとつでいつでもやめられます。</li>
+          <li>こもれねのサービスを終えるときは、30日前までにお知らせします。終了後は、受け取った音源・画像・情報を削除します。</li>
+          <li>サービスの終了にともなう補償はありません。</li>
+          <li>こもれねを通じて知り合った方（聴いた人、お店、ほかのアーティストなど）との間で起きたトラブルには、こもれねは対応できません。当事者どうしで解決をお願いします。</li>
+        </ul>
+      </div>
+      <label class="agree"><input type="checkbox" id="agree1">送った曲・歌詞・ジャケットを、こもれねで無料で聴いてもらうことに同意します（使用料のお支払いはありません）</label>
+      <label class="agree"><input type="checkbox" id="agree2">上の「掲載について」を読んで、理解しました</label>
+      <label class="f" for="message" style="margin-top:16px">伝えたいこと（任意）</label>
+      <textarea id="message" placeholder="曲ができたきっかけ、聴いてほしい場面など"></textarea>
+    </div>
+  </section>
+
+  <input type="text" class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <button type="submit" class="send" id="send">この内容で送る</button>
+  <div class="msg" id="msg"></div>
+
+  <p class="foot">こもれね ／ HoliDayStudio724<br>
+  お問い合わせ：<a href="mailto:contact@holidaystudio724.com">contact@holidaystudio724.com</a><br>
+  <a href="../privacy/">プライバシーポリシー</a></p>
+</form>
+
+<div id="done">
+  <img src="potene.png" alt="ぽてね">
+  <h1>ありがとう！</h1>
+  <p>内容を確認して、こちらからご連絡します。<br>届くのを楽しみにしていました。</p>
+  <p id="doneNote" style="color:var(--danger)"></p>
+  <button type="button" class="add" id="again">別の曲も送る</button>
+</div>
+
+</div>
+
+<template id="songTpl">
+  <div class="song">
+    <div class="song-head">
+      <span class="song-num"></span>
+      <button type="button" class="del">この曲を消す</button>
+    </div>
+    <div class="media">
+      <div class="jacket">ジャケット<br>を選ぶ<input type="file" accept="image/*" class="jacketFile"></div>
+      <div class="fields">
+        <label class="f">曲名<span class="req">必須</span></label>
+        <input type="text" class="title">
+        <label class="later"><input type="checkbox" class="jacketLater">ジャケットはあとで送る／ない</label>
+      </div>
+    </div>
+    <label class="f">入っている作品（任意）</label>
+    <div style="display:flex;gap:8px">
+      <input type="text" class="album" placeholder="作品名（アルバム名・シングル名など）" style="flex:1">
+      <select class="albumType" style="width:9em">
+        <option value="">種類</option>
+        <option>アルバム</option><option>ミニアルバム</option><option>EP</option><option>シングル</option><option>配信シングル</option>
+      </select>
+    </div>
+    <label class="f">音源<span class="req">必須</span></label>
+    <div class="audioPick">
+      <label class="fileBtn">ファイルを選ぶ<input type="file" class="audioFile" accept="audio/*,.wav,.mp3,.m4a,.aif,.aiff"></label>
+      <span class="audioName hint">25MBまで（mp3・m4a、短いWAV）</span>
+    </div>
+    <div class="hint" style="margin:8px 0 4px">25MBより大きいとき（WAVなど）は、共有リンクを貼ってください</div>
+    <input type="url" class="audio" placeholder="Googleドライブ、ギガファイル便など">
+    <label class="f">試聴してほしい場所</label>
+    <input type="text" class="preview" inputmode="numeric" placeholder="例：1:12（サビの頭など）" style="max-width:220px">
+    <div class="hint">ここから、アプリの記録の画面では15秒、試聴ページでは30秒が流れます。</div>
+
+    <label class="f">合いそうな場面（いくつでも）</label>
+    <div class="chips moments">
+      <button type="button" class="chip" data-v="commute">電車やバスを待つ</button>
+      <button type="button" class="chip" data-v="noodle">カップ麺を待つ</button>
+      <button type="button" class="chip" data-v="coffee">コーヒーをいれる</button>
+      <button type="button" class="chip" data-v="walk">駅から歩く</button>
+      <button type="button" class="chip" data-v="meet">待ち合わせ</button>
+      <button type="button" class="chip" data-v="sleep">寝る前</button>
+      <button type="button" class="chip" data-v="any">おまかせ</button>
+    </div>
+
+    <details class="lyricsBox">
+      <summary>歌詞を入れる（任意・あとからでもOK）</summary>
+      <p class="hint">アプリの再生中の画面に表示します（Webのページには出しません。アプリでもコピーはできません）。<br>
+      作詞した方が表示してもいいと言っている場合だけ入れてください。曲のファイルを選ぶと、流しながら表示のタイミングも付けられます。</p>
+      <div class="lyricsEditor"></div>
+      <p class="hint">送ったあとに歌詞を直したいときは、こもれねに連絡してください。こちらで直します。</p>
+    </details>
+
+    <div class="rights">
+      <div class="rights-title">この曲について<span class="req">必須</span></div>
+      <button type="button" class="choice" data-r="own">
+        <b>ぜんぶ自分たちのオリジナル曲</b>
+        <small>自分（バンドならメンバー）で作詞・作曲・録音した曲で、JASRAC・NexToneには登録していない。カバーやサンプリングも含まない</small>
+      </button>
+      <button type="button" class="choice" data-r="detail">
+        <b>あてはまらない・わからない</b>
+        <small>いくつか質問に答えてください</small>
+      </button>
+      <div class="detail">
+        <div class="q"><div class="qt">作詞をしたのは</div>
+          <div class="chips" data-q="lyricist"><button type="button" class="chip" data-v="自分">自分</button><button type="button" class="chip" data-v="共作">共作</button><button type="button" class="chip" data-v="他の人">他の人</button><button type="button" class="chip" data-v="歌詞なし">歌詞なし</button></div></div>
+        <div class="q"><div class="qt">作曲をしたのは</div>
+          <div class="chips" data-q="composer"><button type="button" class="chip" data-v="自分">自分</button><button type="button" class="chip" data-v="共作">共作</button><button type="button" class="chip" data-v="他の人">他の人</button></div></div>
+        <div class="q"><div class="qt">JASRAC・NexToneへの登録</div>
+          <div class="chips" data-q="society"><button type="button" class="chip" data-v="していない">していない</button><button type="button" class="chip" data-v="JASRAC">JASRAC</button><button type="button" class="chip" data-v="NexTone">NexTone</button><button type="button" class="chip" data-v="わからない">わからない</button></div></div>
+        <div class="q"><div class="qt">録音・制作のお金を出したのは</div>
+          <div class="chips" data-q="master"><button type="button" class="chip" data-v="自分">自分</button><button type="button" class="chip" data-v="レーベル・事務所">レーベル・事務所</button><button type="button" class="chip" data-v="わからない">わからない</button></div></div>
+        <div class="q"><div class="qt">カバーやサンプリングを含む？</div>
+          <div class="chips" data-q="cover"><button type="button" class="chip" data-v="含まない">含まない</button><button type="button" class="chip" data-v="含む">含む</button><button type="button" class="chip" data-v="わからない">わからない</button></div></div>
+        <div class="q"><div class="qt">演奏メンバー・サポートの了承</div>
+          <div class="chips" data-q="players"><button type="button" class="chip" data-v="ひとりで演奏">ひとりで演奏</button><button type="button" class="chip" data-v="了承あり">了承あり</button><button type="button" class="chip" data-v="これから確認">これから確認</button></div></div>
+        <div class="q"><div class="qt">ジャケット写真・デザイン</div>
+          <div class="chips" data-q="artwork"><button type="button" class="chip" data-v="自分で作った">自分で作った</button><button type="button" class="chip" data-v="作った人の了承あり">作った人の了承あり</button><button type="button" class="chip" data-v="これから確認">これから確認</button><button type="button" class="chip" data-v="ジャケットなし">なし</button></div></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script src="../common/lyrics-editor.js"></script>
+<script>
+// こもれねの配信係（Apps Script）
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxL2WBxjf_IecawEExmr1rvRrEB0pdbQw3vX_ur_Bz3TgEeAk0Dl3iSfpTC2nQy_FEoRw/exec";
+const Q = new URLSearchParams(location.search);
+const ARTIST_ID = Q.get("a") || "", TOKEN = Q.get("t") || "";
+let AUDIO_MAX = 25 * 1024 * 1024, hasContact = false;
+
+const MAX_SONGS = 10;
+const songsEl = document.getElementById("songs");
+const tpl = document.getElementById("songTpl");
+let artistPhoto = null;
+
+// ---- 画像を小さくして読み込む ----
+function loadImage(file, maxSize) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src);
+      resolve(c.toDataURL("image/jpeg", 0.85));
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+function setupImageBox(box, input, onData) {
+  input.addEventListener("change", async () => {
+    const f = input.files && input.files[0];
+    if (!f) return;
+    try {
+      const data = await loadImage(f, 1200);
+      box.style.backgroundImage = `url(${data})`;
+      box.classList.add("has");
+      onData(data);
+    } catch (e) {
+      alert("画像を読み込めませんでした。別の画像でお試しください。");
+    }
+  });
+}
+
+setupImageBox(document.getElementById("photoBox"), document.getElementById("photo"), d => artistPhoto = d);
+
+// ---- チップ（1つだけ選ぶ／いくつでも選ぶ） ----
+function singleChips(group) {
+  group.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    group.querySelectorAll(".chip").forEach(c => c.classList.toggle("on", c === b));
+  });
+}
+document.querySelectorAll('[data-group="exclusive"]').forEach(singleChips);
+
+// ---- 曲カード ----
+function renumber() {
+  const cards = songsEl.querySelectorAll(".song");
+  cards.forEach((c, i) => {
+    c.querySelector(".song-num").textContent = `${i + 1}曲目`;
+    c.querySelector(".del").style.visibility = cards.length > 1 ? "visible" : "hidden";
+  });
+  document.getElementById("addSong").style.display = cards.length >= MAX_SONGS ? "none" : "block";
+}
+
+function addSong() {
+  const node = tpl.content.firstElementChild.cloneNode(true);
+  node._jacket = null;
+  node._rights = null;
+
+  const box = node.querySelector(".jacket");
+  setupImageBox(box, node.querySelector(".jacketFile"), d => {
+    node._jacket = d;
+    node.querySelector(".jacketLater").checked = false;
+  });
+
+  node._editor = null;
+  node._audioFile = null;
+  node._audioUrl = null;
+  node.querySelector(".lyricsBox").addEventListener("toggle", e => {
+    if (e.target.open && !node._editor) node._editor = KomoLyrics.mount(node.querySelector(".lyricsEditor"), { audioUrl: node._audioUrl });
+  });
+  node.querySelector(".audioFile").addEventListener("change", e => {
+    const f = e.target.files[0];
+    const nameEl = node.querySelector(".audioName");
+    if (!f) return;
+    if (f.size > AUDIO_MAX) {
+      alert("このファイルは25MBより大きいので、共有リンクで送ってください。");
+      e.target.value = ""; return;
+    }
+    node._audioFile = f;
+    node._audioUrl = URL.createObjectURL(f);
+    nameEl.textContent = `✓ ${f.name}（${(f.size / 1024 / 1024).toFixed(1)}MB）`;
+    node.querySelector(".fileBtn").classList.remove("err");
+    // 歌詞合わせでも、この曲を使う
+    if (node._editor) node._editor.setAudio(node._audioUrl);
+  });
+
+  node.querySelector(".moments").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    b.classList.toggle("on");
+  });
+
+  node.querySelectorAll(".choice").forEach(btn => {
+    btn.addEventListener("click", () => {
+      node._rights = btn.dataset.r;
+      node.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c === btn));
+      node.querySelector(".detail").classList.toggle("open", btn.dataset.r === "detail");
+      node.querySelector(".rights-title").classList.remove("errtxt");
+    });
+  });
+  node.querySelectorAll(".detail .chips").forEach(singleChips);
+
+  node.querySelector(".del").addEventListener("click", () => {
+    if (confirm("この曲を消しますか？")) { node.remove(); renumber(); }
+  });
+
+  songsEl.appendChild(node);
+  renumber();
+  return node;
+}
+
+document.getElementById("addSong").addEventListener("click", () => {
+  const n = addSong();
+  n.querySelector(".title").focus();
+});
+addSong();
+
+// ---- 時間の書き方をそろえる（72 → 1:12） ----
+function normalizeTime(s) {
+  s = (s || "").trim().replace(/[：]/g, ":").replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+  if (!s) return "";
+  if (/^\d+$/.test(s)) { const n = parseInt(s, 10); return `${Math.floor(n / 60)}:${String(n % 60).padStart(2, "0")}`; }
+  const m = s.match(/^(\d+)[:分](\d{1,2})秒?$/);
+  if (m) return `${parseInt(m[1], 10)}:${m[2].padStart(2, "0")}`;
+  return s;
+}
+
+// ---- ファイル → base64 ----
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(",")[1] || "");
+    r.onerror = reject;
+    r.readAsDataURL(file);
+  });
+}
+
+// ---- 歌詞（行に分けていないときは、そのまま行に分ける） ----
+function lyricsOf(editor) {
+  if (editor.hasUnsplitText()) editor.applyText();
+  return editor.getLyrics();
+}
+
+// ---- 送る ----
+function val(id) { return document.getElementById(id).value.trim(); }
+function picked(group) { const on = group && group.querySelector(".chip.on"); return on ? on.dataset.v : ""; }
+
+function collect() {
+  const errors = [];
+  document.querySelectorAll(".err").forEach(e => e.classList.remove("err"));
+  const mark = el => { el.classList.add("err"); errors.push(el); };
+
+  if (!hasContact && !val("contact")) mark(document.getElementById("contact"));
+
+  const songs = [];
+  songsEl.querySelectorAll(".song").forEach(card => {
+    const title = card.querySelector(".title");
+    const audio = card.querySelector(".audio");
+    if (!title.value.trim()) mark(title);
+    if (!audio.value.trim() && !card._audioFile) { mark(audio); mark(card.querySelector(".fileBtn")); }
+    if (!card._rights) mark(card.querySelector('.choice[data-r="own"]')), mark(card.querySelector('.choice[data-r="detail"]'));
+
+    const rights = card._rights === "own"
+      ? { simple: "ぜんぶ自分たちのオリジナル曲" }
+      : {
+          simple: card._rights === "detail" ? "あてはまらない・わからない" : "",
+          lyricist: picked(card.querySelector('[data-q="lyricist"]')),
+          composer: picked(card.querySelector('[data-q="composer"]')),
+          society: picked(card.querySelector('[data-q="society"]')),
+          master: picked(card.querySelector('[data-q="master"]')),
+          cover: picked(card.querySelector('[data-q="cover"]')),
+          players: picked(card.querySelector('[data-q="players"]')),
+          artwork: picked(card.querySelector('[data-q="artwork"]'))
+        };
+
+    songs.push({
+      title: title.value.trim(),
+      audio: audio.value.trim(),
+      audioFileName: card._audioFile ? card._audioFile.name : "",
+      previewStart: normalizeTime(card.querySelector(".preview").value),
+      moments: [...card.querySelectorAll(".moments .chip.on")].map(c => c.dataset.v),
+      album: card.querySelector(".album").value.trim(),
+      albumType: card.querySelector(".albumType").value,
+      jacket: card._jacket,
+      jacketLater: card.querySelector(".jacketLater").checked,
+      lyrics: card._editor ? lyricsOf(card._editor) : "",
+      rights
+    });
+  });
+
+  const a1 = document.getElementById("agree1"), a2 = document.getElementById("agree2");
+  if (!a1.checked) mark(a1.parentElement);
+  if (!a2.checked) mark(a2.parentElement);
+
+  return {
+    errors,
+    data: {
+      action: "apply",
+      a: ARTIST_ID, t: TOKEN,
+      artist: { contact: val("contact"), profile: val("profile"), photo: artistPhoto },
+      links: {
+        spotify: val("spotify"), appleMusic: val("appleMusic"), youtubeMusic: val("youtubeMusic"),
+        x: val("x"), instagram: val("instagram"), cd: val("cd"), live: val("live"), other: val("other")
+      },
+      exclusive: picked(document.querySelector('[data-group="exclusive"]')),
+      songs,
+      message: val("message"),
+      website: val("website")
+    }
+  };
+}
+
+document.getElementById("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = document.getElementById("msg");
+  const { errors, data } = collect();
+  if (errors.length) {
+    msg.textContent = "赤い枠のところを入力してください";
+    errors[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const btn = document.getElementById("send");
+  btn.disabled = true; btn.textContent = "送っています…"; msg.textContent = "";
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "送信に失敗しました");
+
+    // 音源のファイルを、1曲ずつ送る
+    const cards = [...songsEl.querySelectorAll(".song")];
+    const withFile = cards.map((c, i) => ({ c, id: (out.songIDs || [])[i] })).filter(x => x.c._audioFile && x.id);
+    const failed = [];
+    for (let k = 0; k < withFile.length; k++) {
+      const { c, id } = withFile[k];
+      btn.textContent = `音源を送っています（${k + 1}/${withFile.length}）…`;
+      try {
+        const b64 = await fileToBase64(c._audioFile);
+        const r = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify({
+          action: "apply_audio", a: ARTIST_ID, t: TOKEN, songID: id, name: c._audioFile.name, data: b64 }) });
+        if (!(await r.json()).ok) throw new Error();
+      } catch (e2) { failed.push(c.querySelector(".title").value.trim()); }
+    }
+    songsEl.querySelectorAll(".song").forEach(c => c._editor && c._editor.stop());
+    document.getElementById("doneNote").textContent = failed.length
+      ? `曲の情報は届きましたが、音源のファイルが送れなかった曲があります（${failed.join("、")}）。お手数ですが、共有リンクをこもれねに送ってください。`
+      : "";
+    document.getElementById("form").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    window.scrollTo(0, 0);
+  } catch (err) {
+    msg.textContent = "うまく送れませんでした。時間をおいてもう一度試すか、contact@holidaystudio724.com へご連絡ください。";
+    btn.disabled = false; btn.textContent = "この内容で送る";
+  }
+});
+
+document.getElementById("again").addEventListener("click", () => {
+  // アーティストの情報は残したまま、曲だけ空にする
+  songsEl.innerHTML = ""; addSong();
+  document.getElementById("agree1").checked = false;
+  document.getElementById("agree2").checked = false;
+  document.getElementById("message").value = "";
+  const btn = document.getElementById("send"); btn.disabled = false; btn.textContent = "この内容で送る";
+  document.getElementById("done").style.display = "none";
+  document.getElementById("form").style.display = "block";
+  window.scrollTo(0, 0);
+});
+
+// ---- 専用URLかを確かめて、名前やすでに届いている情報を入れてからフォームを出す ----
+(async () => {
+  let info = { ok: false };
+  if (ARTIST_ID && TOKEN) {
+    try { info = await (await fetch(ENDPOINT + "?" + new URLSearchParams({ action: "apply_info", a: ARTIST_ID, t: TOKEN }))).json(); } catch (e) { info = { ok: false }; }
+  }
+  if (!info.ok) { document.getElementById("noInvite").style.display = "block"; return; }
+  AUDIO_MAX = info.audioMax || AUDIO_MAX;
+  hasContact = !!info.hasContact;
+  document.getElementById("whoName").textContent = `${info.name} さん`;
+  document.getElementById("whoKana").textContent = info.kana;
+  document.title = `曲の受付（${info.name}）｜こもれね`;
+  if (hasContact) {
+    document.getElementById("contactReq").textContent = "受け取り済み";
+    document.getElementById("contact").placeholder = "変わったときだけ、こもれねに連絡してください";
+    document.getElementById("contact").disabled = true;
+  }
+  // すでに入っている紹介文・リンクは表示だけ（直したいときは連絡）
+  const map = { profile: "profile", spotify: "spotify", appleMusic: "appleMusic", youtubeMusic: "youtubeMusic", cd: "cd", x: "x", instagram: "instagram", other: "other", live: "live" };
+  Object.keys(map).forEach(k => {
+    const v = (info.filled || {})[k];
+    const input = document.getElementById(map[k]);
+    if (v && input) { input.value = v; input.readOnly = true; input.classList.add("locked"); input.title = "直したいときは、こもれねに連絡してください"; }
+  });
+  if (info.hasPhoto) {
+    document.getElementById("photoBox").style.display = "none";
+    document.getElementById("photoHint").textContent = "写真は受け取り済みです。変えたいときは、こもれねに連絡してください。";
+  }
+  if (info.sent && info.sent.length) {
+    const el = document.getElementById("sentList");
+    el.textContent = "これまでに送った曲：" + info.sent.join("、") + "（ここでは新しい曲だけ送ってください）";
+    el.style.display = "block";
+  }
+  document.getElementById("form").style.display = "block";
+})();
+</script>
+</body>
+</html>
