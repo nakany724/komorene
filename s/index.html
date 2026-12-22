@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こもれね</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Maru+Gothic:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #16211B; --card: #1F2C24; --hero: #24332A; --border: #2E3D33; --line: #4A5C4F;
+    --amber: #E9C46A; --text: #F3EEDF; --sub: #B5B19C; --danger: #E38B6F;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Zen Kaku Gothic New", -apple-system, "Hiragino Sans", sans-serif;
+    font-size: 15px; line-height: 1.7;
+  }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 22px 20px 60px; }
+  .logo { font-family: "Zen Maru Gothic", sans-serif; font-weight: 700; color: var(--amber); font-size: 14px; letter-spacing: .08em; text-align: center; }
+
+  .jacket {
+    width: 260px; height: 260px; margin: 20px auto 0; border-radius: 20px;
+    background: var(--card) center/cover no-repeat; box-shadow: 0 16px 40px rgba(0,0,0,.35);
+  }
+  h1 { font-size: 24px; line-height: 1.35; margin: 22px 0 4px; text-align: center; }
+  .artist-name { text-align: center; color: var(--sub); font-size: 15px; }
+  .album { text-align: center; color: #8E8C7C; font-size: 12px; margin-top: 2px; }
+
+  /* 30秒の試聴 */
+  .play {
+    display: flex; align-items: center; gap: 14px; width: 100%; margin-top: 22px;
+    background: var(--card); border: 1px solid var(--amber); border-radius: 18px;
+    padding: 14px 16px; color: var(--text); font: inherit; cursor: pointer; text-align: left;
+  }
+  .ring { width: 48px; height: 48px; flex-shrink: 0; position: relative; }
+  .ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .ring .icon { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--amber); font-size: 16px; }
+  .play b { display: block; font-size: 15px; }
+  .play small { color: var(--sub); font-size: 12px; }
+  .embed { margin-top: 22px; border-radius: 14px; overflow: hidden; background: var(--card); }
+  .embed iframe { display: block; width: 100%; border: 0; }
+  .nopreview { margin-top: 22px; text-align: center; color: var(--sub); font-size: 13px; }
+
+  /* リンク */
+  h2 { font-size: 13px; color: var(--sub); margin: 30px 0 10px; }
+  .btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    height: 54px; padding: 0 16px; margin-bottom: 10px; border-radius: 16px;
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    text-decoration: none; font-weight: 700; font-size: 15px;
+  }
+  .btn.main { background: var(--amber); border-color: var(--amber); color: var(--bg); }
+  .btn span:last-child { color: var(--sub); font-weight: 400; }
+  .btn.main span:last-child { color: var(--bg); }
+  .profile {
+    display: flex; gap: 14px; align-items: center; background: var(--card);
+    border-radius: 18px; padding: 14px; margin-top: 6px;
+  }
+  .photo { width: 64px; height: 64px; border-radius: 50%; background: var(--hero) center/cover no-repeat; flex-shrink: 0; }
+  .profile p { margin: 0; font-size: 13px; color: var(--sub); }
+  .profile b { font-size: 15px; }
+  .live { background: var(--card); border-radius: 16px; padding: 14px; font-size: 14px; }
+
+  .app {
+    margin-top: 30px; padding: 18px; border-radius: 20px; background: var(--hero);
+    display: flex; gap: 14px; align-items: center;
+  }
+  .app img { width: 64px; }
+  .app p { margin: 0; font-size: 13px; color: var(--sub); }
+  .app b { color: var(--text); font-size: 14px; }
+
+  /* 通報 */
+  .report-link { display: block; margin: 34px auto 0; background: none; border: none; color: #8E8C7C; font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  form { display: none; margin-top: 14px; background: var(--card); border-radius: 18px; padding: 16px; }
+  form.open { display: block; }
+  form p { margin: 0 0 10px; font-size: 13px; color: var(--sub); }
+  .opt { display: flex; gap: 8px; align-items: center; font-size: 14px; margin: 6px 0; }
+  .opt input { accent-color: var(--amber); }
+  label.f { display: block; font-size: 12px; color: var(--sub); margin: 12px 0 4px; }
+  input[type=text], textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;
+    color: var(--text); font: inherit; font-size: 16px; padding: 10px 12px; outline: none;
+  }
+  textarea { min-height: 90px; resize: vertical; }
+  .send { width: 100%; height: 48px; margin-top: 14px; border: none; border-radius: 999px; background: var(--text); color: var(--bg); font: inherit; font-weight: 700; cursor: pointer; }
+  .msg { font-size: 13px; margin-top: 10px; text-align: center; }
+  .hp { position: absolute; left: -9999px; }
+
+  .foot { text-align: center; color: #7E7C6E; font-size: 12px; margin-top: 30px; }
+  .foot a { color: var(--sub); }
+
+  .state { text-align: center; color: var(--sub); padding-top: 120px; }
+  .state img { width: 120px; display: block; margin: 0 auto 16px; }
+
+  /* QR（?qr=1 のとき） */
+  .qr { display: none; margin-top: 26px; text-align: center; background: #fff; border-radius: 20px; padding: 20px; color: #16211B; }
+  .qr.open { display: block; }
+  .qr #qrcode { display: inline-block; }
+  .qr p { margin: 10px 0 0; font-size: 13px; }
+  .qr a { color: #16211B; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="logo">こもれね</div>
+  <div id="loading" class="state"><img src="potene.png" alt="">曲を準備しています…</div>
+  <div id="notfound" class="state" style="display:none"><img src="potene.png" alt="">この曲のページは見つかりませんでした。</div>
+
+  <main id="page" style="display:none">
+    <div class="jacket" id="jacket"></div>
+    <h1 id="title"></h1>
+    <div class="artist-name" id="artistName"></div>
+    <div class="album" id="album"></div>
+
+    <div id="listen"></div>
+
+    <div id="qr" class="qr">
+      <div id="qrcode"></div>
+      <p>このQRコードを長押し（パソコンは右クリック）で保存できます</p>
+    </div>
+
+    <div id="buyBox"></div>
+    <div id="streamBox"></div>
+
+    <h2>アーティスト</h2>
+    <div class="profile">
+      <div class="photo" id="photo"></div>
+      <div><b id="artistName2"></b><p id="profile"></p></div>
+    </div>
+    <div id="snsBox" style="margin-top:12px"></div>
+    <div id="liveBox"></div>
+
+    <div class="app">
+      <img src="potene.png" alt="ぽてね">
+      <div><b>こもれね</b><p>「いま何してる？」から場面を選ぶと、宮城のアーティストの曲が1曲流れるiPhoneアプリ（準備中）。</p></div>
+    </div>
+
+    <button type="button" class="report-link" id="reportOpen">この曲について報告する</button>
+    <form id="report" novalidate>
+      <p>この曲の権利や内容について気になることがあれば、お知らせください。確認のうえ、必要に応じて掲載を止めます。</p>
+      <label class="opt"><input type="radio" name="kind" value="権利の問題">権利の問題（自分の作品・編曲が使われている など）</label>
+      <label class="opt"><input type="radio" name="kind" value="内容の問題">内容の問題</label>
+      <label class="opt"><input type="radio" name="kind" value="その他">その他</label>
+      <label class="f" for="rName">お名前（任意）</label>
+      <input type="text" id="rName">
+      <label class="f" for="rContact">ご連絡先（メールアドレスなど）</label>
+      <input type="text" id="rContact" inputmode="email">
+      <label class="f" for="rDetail">くわしい内容</label>
+      <textarea id="rDetail"></textarea>
+      <input type="text" class="hp" id="rWeb" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button type="submit" class="send" id="rSend">送る</button>
+      <div class="msg" id="rMsg"></div>
+    </form>
+
+    <p class="foot">こもれね ／ HoliDayStudio724<br>
+      権利についてのお問い合わせ：<a href="mailto:contact@holidaystudio724.com">contact@holidaystudio724.com</a><br>
+      <a href="../privacy/">プライバシーポリシー</a></p>
+  </main>
+</div>
+
+<audio id="audio" preload="none"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbxL2WBxjf_IecawEExmr1rvRrEB0pdbQw3vX_ur_Bz3TgEeAk0Dl3iSfpTC2nQy_FEoRw/exec";
+const params = new URLSearchParams(location.search);
+const songID = params.get("id") || "";
+const $ = id => document.getElementById(id);
+
+async function api(query) {
+  const res = await fetch(ENDPOINT + "?" + new URLSearchParams(query));
+  return res.json();
+}
+async function fileURL(kind, id) {
+  const f = await api({ action: "pagefile", kind, id });
+  if (!f.ok) return null;
+  const bytes = Uint8Array.from(atob(f.data), c => c.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: f.mime }));
+}
+
+// SpotifyやYouTubeのURLから、埋め込み用のURLを作る
+function spotifyEmbed(u) {
+  const m = (u || "").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album)\/([A-Za-z0-9]+)/);
+  return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}` : null;
+}
+function youtubeEmbed(u) {
+  const m = (u || "").match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
+  return m ? `https://www.youtube.com/embed/${m[1]}` : null;
+}
+
+function linkButton(label, href, main, kind) {
+  if (!href) return "";
+  const a = document.createElement("a");
+  a.className = "btn" + (main ? " main" : "");
+  a.href = href; a.target = "_blank"; a.rel = "noopener";
+  a.innerHTML = `<span></span><span>↗</span>`;
+  a.firstChild.textContent = label;
+  return a.outerHTML;
+}
+
+async function load() {
+  if (!songID) { show("notfound"); return; }
+  let info;
+  try { info = await api({ action: "page", id: songID }); } catch (e) { info = { ok: false }; }
+  if (!info.ok) { show("notfound"); return; }
+  const s = info.song, a = info.artist;
+
+  document.title = `${s.title}／${a.name}｜こもれね`;
+  $("title").textContent = s.title;
+  $("artistName").textContent = a.name;
+  $("artistName2").textContent = a.name;
+  $("album").textContent = s.album ? `アルバム「${s.album}」` : "";
+  $("profile").textContent = a.profile || "";
+
+  // 聴く：こもれねの30秒 → なければ埋め込み → なければ案内だけ
+  const listen = $("listen");
+  if (s.hasPreview) {
+    listen.innerHTML = `
+      <button type="button" class="play" id="playBtn">
+        <span class="ring">
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="none" stroke="#4A5C4F" stroke-width="2"/>
+          <circle id="arc" cx="24" cy="24" r="21" fill="none" stroke="#E9C46A" stroke-width="3" stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="131.9"/></svg>
+          <span class="icon" id="playIcon">▶</span>
+        </span>
+        <span><b id="playLabel">サビを30秒聴く</b><small>音が出ます</small></span>
+      </button>`;
+    setupPreview();
+  } else if (spotifyEmbed(s.spotify)) {
+    listen.innerHTML = `<div class="embed"><iframe src="${spotifyEmbed(s.spotify)}" height="152" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>`;
+  } else if (youtubeEmbed(s.youtube)) {
+    listen.innerHTML = `<div class="embed"><iframe src="${youtubeEmbed(s.youtube)}" style="aspect-ratio:16/9" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`;
+  } else {
+    listen.innerHTML = `<div class="nopreview">この曲の試聴は準備中です。</div>`;
+  }
+
+  // CDと配信
+  $("buyBox").innerHTML = a.cd ? `<h2>CDで手元に</h2>` + linkButton("CDを買う", a.cd, true, "cd") : "";
+  const streams = linkButton("Spotify", a.spotify) + linkButton("Apple Music", a.appleMusic) + linkButton("YouTube Music", a.youtubeMusic);
+  $("streamBox").innerHTML = streams ? `<h2>配信で聴く</h2>` + streams : "";
+  $("snsBox").innerHTML = linkButton("X", a.x) + linkButton("Instagram", a.instagram) + linkButton("そのほか", a.other);
+  if (a.live) {
+    const isURL = /^https?:\/\//.test(a.live);
+    $("liveBox").innerHTML = `<h2>ライブ</h2>` + (isURL ? linkButton("ライブ情報を見る", a.live) : `<div class="live"></div>`);
+    if (!isURL) document.querySelector("#liveBox .live").textContent = a.live;
+  }
+
+  show("page");
+
+  // QR（?qr=1 のときだけ。アーティストに渡す用）
+  if (params.get("qr") === "1" && window.QRCode) {
+    $("qr").classList.add("open");
+    new QRCode($("qrcode"), { text: location.origin + location.pathname + "?id=" + encodeURIComponent(songID), width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  }
+
+  // 画像はあとから（ページを先に見せる）
+  if (s.hasJacket) fileURL("jacket", s.id).then(u => { if (u) $("jacket").style.backgroundImage = `url(${u})`; });
+  if (a.hasPhoto) fileURL("photo", a.id).then(u => { if (u) $("photo").style.backgroundImage = `url(${u})`; });
+}
+
+function show(id) {
+  ["loading", "notfound", "page"].forEach(x => $(x).style.display = x === id ? "block" : "none");
+}
+
+// 30秒の試聴
+function setupPreview() {
+  const audio = $("audio"), btn = $("playBtn"), arc = $("arc"), icon = $("playIcon"), label = $("playLabel");
+  const LEN = 30, FULL = 131.9;
+  let loaded = false, timer = null;
+  const stop = () => {
+    audio.pause(); audio.currentTime = 0; clearInterval(timer);
+    icon.textContent = "▶"; label.textContent = "もう一度30秒聴く"; arc.style.strokeDashoffset = FULL;
+  };
+  btn.addEventListener("click", async () => {
+    if (!audio.paused) { stop(); return; }
+    if (!loaded) {
+      label.textContent = "読み込んでいます…";
+      const u = await fileURL("preview", songID);
+      if (!u) { label.textContent = "読み込めませんでした"; return; }
+      audio.src = u; loaded = true;
+    }
+    await audio.play();
+    icon.textContent = "■"; label.textContent = "再生中（止める）";
+    timer = setInterval(() => {
+      const p = Math.min(audio.currentTime / LEN, 1);
+      arc.style.strokeDashoffset = FULL * (1 - p);
+      if (p >= 1 || audio.ended) stop();
+    }, 100);
+  });
+}
+
+// 通報
+$("reportOpen").addEventListener("click", () => {
+  $("report").classList.toggle("open");
+  $("report").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("report").addEventListener("submit", async e => {
+  e.preventDefault();
+  const kind = (document.querySelector('input[name="kind"]:checked') || {}).value;
+  const msg = $("rMsg");
+  if (!kind || !$("rContact").value.trim() || !$("rDetail").value.trim()) {
+    msg.style.color = "var(--danger)"; msg.textContent = "種類・ご連絡先・くわしい内容を入れてください"; return;
+  }
+  $("rSend").disabled = true; msg.textContent = "";
+  try {
+    const res = await fetch(ENDPOINT, { method: "POST", body: JSON.stringify({
+      action: "report", songID, kind, name: $("rName").value.trim(), contact: $("rContact").value.trim(),
+      detail: $("rDetail").value.trim(), website: $("rWeb").value
+    }) });
+    const out = await res.json();
+    if (!out.ok) throw new Error();
+    msg.style.color = "var(--sub)";
+    msg.textContent = "ありがとうございます。内容を確認して、必要があればご連絡します。";
+    $("report").querySelectorAll("input, textarea, button").forEach(x => x.disabled = true);
+  } catch (err) {
+    msg.style.color = "var(--danger)";
+    msg.textContent = "送れませんでした。contact@holidaystudio724.com へご連絡ください。";
+    $("rSend").disabled = false;
+  }
+});
+
+if (location.hash === "#report") {
+  window.addEventListener("load", () => setTimeout(() => $("reportOpen").click(), 600));
+}
+load();
+</script>
+</body>
+</html>
