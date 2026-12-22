@@ -212,7 +212,7 @@ async function load() {
       <div class="row">
         <div class="jk" data-jacket="${s.hasJacket ? esc(s.id) : ""}"></div>
         <div class="meta"><b>${esc(s.title)}</b>
-          <small>${s.album ? "「" + esc(s.album) + "」 ・ " : ""}<a href="../s/?id=${encodeURIComponent(s.id)}">この曲のページ</a></small></div>
+          <small>${s.album ? esc(s.albumType || "") + "「" + esc(s.album) + "」 ・ " : ""}<a href="../s/?id=${encodeURIComponent(s.id)}">この曲のページ</a></small></div>
         ${action}
       </div>
       <div class="embedBox"></div>

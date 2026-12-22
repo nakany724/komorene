@@ -214,7 +214,7 @@ async function load() {
   $("title").textContent = s.title;
   $("artistName").textContent = a.name;
   $("artistName2").textContent = a.name;
-  $("album").textContent = s.album ? `アルバム「${s.album}」` : "";
+  $("album").textContent = s.album ? `${s.albumType || ""}「${s.album}」` : "";
   $("profile").textContent = a.profile || "";
   $("artistLink").href = "../a/?id=" + encodeURIComponent(a.id);
   $("artistLink").firstChild.textContent = `${a.name}のページ（ほかの曲も聴ける）`;
