@@ -132,7 +132,8 @@
       <div class="photo" id="photo"></div>
       <div><b id="artistName2"></b><p id="profile"></p></div>
     </div>
-    <div id="snsBox" style="margin-top:12px"></div>
+    <a class="btn" id="artistLink" href="#" style="margin-top:12px"><span>ほかの曲も聴く</span><span>→</span></a>
+    <div id="snsBox"></div>
     <div id="liveBox"></div>
 
     <div class="app">
@@ -215,6 +216,8 @@ async function load() {
   $("artistName2").textContent = a.name;
   $("album").textContent = s.album ? `アルバム「${s.album}」` : "";
   $("profile").textContent = a.profile || "";
+  $("artistLink").href = "../a/?id=" + encodeURIComponent(a.id);
+  $("artistLink").firstChild.textContent = `${a.name}のページ（ほかの曲も聴ける）`;
 
   // 聴く：こもれねの30秒 → なければ埋め込み → なければ案内だけ
   const listen = $("listen");
